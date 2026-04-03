@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ER Agent Flow Board</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Toy Multi-Agent Orchestration Demo</p>
+          <h1>ER Agent Flow Board</h1>
+          <p class="hero-copy">
+            Watch one fictional patient move through a tiny ER workflow:
+            triage, doctor review, optional specialist consult, and audit.
+          </p>
+          <div class="hero-facts" aria-label="Key demo facts">
+            <span class="hero-chip">3 mock cases</span>
+            <span class="hero-chip">Step mode or autoplay</span>
+            <span class="hero-chip">Single-patient teaching demo</span>
+          </div>
+        </div>
+        <aside class="warning-banner">
+          <strong>Educational agent workflow demo. Not for clinical use.</strong>
+          <span>
+            Mock cases, deterministic logic, fictional handoffs, zero real
+            treatment guidance.
+          </span>
+        </aside>
+      </header>
+
+      <section class="top-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Choose Mock Case</h2>
+            <span class="panel-subtitle">One patient at a time</span>
+          </div>
+          <div id="caseSelector" class="case-selector"></div>
+        </div>
+
+        <div class="panel controls-panel">
+          <div class="panel-header">
+            <h2>Simulation Controls</h2>
+            <span class="panel-subtitle">Step through or autoplay</span>
+          </div>
+
+          <div class="mode-toggle" role="tablist" aria-label="Simulation mode">
+            <button
+              id="stepModeButton"
+              class="mode-button is-active"
+              type="button"
+            >
+              Step Mode
+            </button>
+            <button id="autoModeButton" class="mode-button" type="button">
+              Auto Mode
+            </button>
+          </div>
+
+          <div class="control-row">
+            <button id="stepButton" class="action-button primary" type="button">
+              Next Step
+            </button>
+            <button
+              id="autoPlayButton"
+              class="action-button secondary"
+              type="button"
+            >
+              Auto Play
+            </button>
+          </div>
+
+          <div class="control-row">
+            <button id="replayButton" class="action-button ghost" type="button">
+              Replay
+            </button>
+            <button id="resetButton" class="action-button ghost" type="button">
+              Reset
+            </button>
+          </div>
+
+          <label class="delay-control" for="delayRange">
+            <span>Step Delay</span>
+            <input
+              id="delayRange"
+              type="range"
+              min="400"
+              max="2200"
+              step="200"
+              value="1000"
+            />
+            <strong id="delayValue">1000 ms</strong>
+          </label>
+
+          <div class="legend">
+            <span><i class="swatch active"></i> Active agent</span>
+            <span><i class="swatch complete"></i> Completed step</span>
+            <span><i class="swatch optional"></i> Optional branch</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <div class="main-column">
+          <div class="panel board-panel">
+          <div class="panel-header">
+            <h2>Flow Board</h2>
+            <span class="panel-subtitle">Visible agent routing</span>
+          </div>
+
+          <div class="board-banner">
+            <div id="boardStatus" class="board-status"></div>
+            <p class="board-note">
+              Orange patient card marks the active case. Dashed copper route
+              appears only when the specialist branch is triggered.
+            </p>
+          </div>
+
+          <div id="flowBoard" class="flow-board">
+            <svg
+              id="flowLines"
+              class="flow-lines"
+                aria-hidden="true"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              ></svg>
+
+            <div id="patientToken" class="patient-token" aria-live="polite">
+              <span class="patient-token__label">Awaiting run</span>
+              <span class="patient-token__meta">Ready for first step</span>
+            </div>
+
+            <button
+              class="agent-card"
+              id="node-triage"
+              data-node="triage"
+              type="button"
+            >
+              <span class="agent-card__eyebrow">Stage 1</span>
+              <span class="agent-card__status">Queued</span>
+              <strong>Triage Nurse Agent</strong>
+              <span class="agent-card__summary">Assign acuity and summarize.</span>
+            </button>
+
+              <button
+              class="agent-card"
+              id="node-doctor"
+              data-node="doctor"
+              type="button"
+            >
+              <span class="agent-card__eyebrow">Stage 2</span>
+              <span class="agent-card__status">Queued</span>
+              <strong>ED Doctor Agent</strong>
+              <span class="agent-card__summary">Review handoff and route next.</span>
+            </button>
+
+              <button
+              class="agent-card is-optional"
+              id="node-specialist"
+              data-node="specialist"
+              type="button"
+            >
+              <span class="agent-card__eyebrow">Optional Branch</span>
+              <span class="agent-card__status">Optional</span>
+              <strong>Specialist Agent</strong>
+              <span class="agent-card__summary">Consult when triggered.</span>
+            </button>
+
+              <button
+              class="agent-card"
+              id="node-auditor"
+              data-node="auditor"
+              type="button"
+            >
+              <span class="agent-card__eyebrow">Final Review</span>
+              <span class="agent-card__status">Queued</span>
+              <strong>Auditor Agent</strong>
+              <span class="agent-card__summary">Score the full chain.</span>
+            </button>
+          </div>
+
+            <footer class="stats-strip">
+              <div>
+                <span class="stats-label">Steps Taken</span>
+                <strong id="stepsTakenValue">0</strong>
+              </div>
+              <div>
+                <span class="stats-label">Specialist Consulted</span>
+                <strong id="specialistValue">No</strong>
+              </div>
+              <div>
+                <span class="stats-label">Current Stage</span>
+                <strong id="currentStageValue">Ready</strong>
+              </div>
+            </footer>
+          </div>
+
+          <section class="panel trace-panel">
+            <div class="panel-header">
+              <h2>Trace Log</h2>
+              <span class="panel-subtitle">Step-by-step agent outputs</span>
+            </div>
+            <div id="traceList" class="trace-list empty-state">
+              Run a case to generate the workflow trace.
+            </div>
+          </section>
+        </div>
+
+        <div class="side-column">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Patient State</h2>
+              <span class="panel-subtitle">Current workflow snapshot</span>
+            </div>
+            <div id="patientStatePanel" class="patient-state"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Step Detail</h2>
+              <span class="panel-subtitle">Click an agent or trace item</span>
+            </div>
+            <div id="detailPanel" class="detail-panel empty-state">
+              Select a completed step to inspect its structured output.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="./workflow.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
